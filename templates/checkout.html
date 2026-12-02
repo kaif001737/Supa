@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout — {{ store_name }} Official Store{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header-row">
+            <div>
+                <h1 class="page-title">Secure Checkout</h1>
+                <p class="page-subtitle">Complete your shipping details to place your official store order.</p>
+            </div>
+            <a href="{{ url_for('cart_page') }}" class="btn btn-outline btn-sm">&larr; Back to Bag</a>
+        </div>
+
+        <div class="checkout-layout">
+            <form action="{{ url_for('checkout') }}" method="POST" class="checkout-form-card">
+                <div class="form-section">
+                    <h2 class="form-section-title">1. Contact &amp; Shipping Address</h2>
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="full_name">Full Name</label>
+                            <input type="text" id="full_name" name="full_name" value="{{ form_data.get('full_name', '') }}" placeholder="Aarav Sharma" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="email">Email Address</label>
+                            <input type="email" id="email" name="email" value="{{ form_data.get('email', '') }}" placeholder="aarav@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="phone">Phone Number</label>
+                            <input type="tel" id="phone" name="phone" value="{{ form_data.get('phone', '') }}" placeholder="+91 98765 43210" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="pincode">PIN Code</label>
+                            <input type="text" id="pincode" name="pincode" value="{{ form_data.get('pincode', '') }}" placeholder="560001" required>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="address">Street Address &amp; Landmark</label>
+                        <input type="text" id="address" name="address" value="{{ form_data.get('address', '') }}" placeholder="42 Residency Road, Suite 5B" required>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-field">
+                            <label for="city">City</label>
+                            <input type="text" id="city" name="city" value="{{ form_data.get('city', '') }}" placeholder="Bengaluru" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="state">State</label>
+                            <input type="text" id="state" name="state" value="{{ form_data.get('state', '') }}" placeholder="Karnataka" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="form-section-title">2. Payment Method</h2>
+                    <p class="form-helper">Simulated storefront checkout — no real payment charge is processed.</p>
+
+                    {% set selected_method = form_data.get('payment_method', 'UPI') %}
+                    <div class="payment-options">
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="UPI" {% if selected_method == 'UPI' %}checked{% endif %}>
+                            <div>
+                                <strong>UPI Instant Pay</strong>
+                                <span>GPay, PhonePe, Paytm, BHIM</span>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="Credit / Debit Card" {% if selected_method == 'Credit / Debit Card' %}checked{% endif %}>
+                            <div>
+                                <strong>Credit / Debit Card</strong>
+                                <span>Visa, Mastercard, RuPay</span>
+                            </div>
+                        </label>
+                        <label class="payment-option">
+                            <input type="radio" name="payment_method" value="Cash on Delivery" {% if selected_method == 'Cash on Delivery' %}checked{% endif %}>
+                            <div>
+                                <strong>Cash on Delivery</strong>
+                                <span>Pay upon doorstep delivery</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg btn-block">
+                    Place Official Order &middot; {{ cart.total_formatted }}
+                </button>
+            </form>
+
+            <aside class="summary-card">
+                <h2>Order Summary ({{ cart.item_count }})</h2>
+                <div class="checkout-items-mini">
+                    {% for item in cart["items"] %}
+                    <div class="mini-item-row">
+                        <img src="{{ item.image_url }}" alt="{{ item.product_name }}">
+                        <div class="mini-item-info">
+                            <strong>{{ item.product_name }}</strong>
+                            <span>Qty: {{ item.quantity }} &times; {{ item.unit_price_formatted }}</span>
+                        </div>
+                        <span class="mini-item-price">{{ item.line_total_formatted }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="summary-rows">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>{{ cart.subtotal_formatted }}</span>
+                    </div>
+                    {% if cart.discount > 0 %}
+                    <div class="summary-row summary-discount">
+                        <span>Discount ({{ cart.promo_code }})</span>
+                        <span>&minus;{{ cart.discount_formatted }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="summary-row">
+                        <span>Express Shipping</span>
+                        <span>{{ cart.shipping_formatted }}</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row summary-total">
+                        <span>Total Payable</span>
+                        <strong>{{ cart.total_formatted }}</strong>
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+</section>
+{% endblock %}

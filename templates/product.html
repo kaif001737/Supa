@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.product_name }} — {{ store_name }} Official Store{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span aria-hidden="true">/</span>
+            <a href="{{ url_for('index') }}#catalog">Shop</a>
+            <span aria-hidden="true">/</span>
+            <span>{{ product.product_name }}</span>
+        </nav>
+
+        <div class="pdp-grid">
+            <div class="pdp-gallery">
+                <div class="pdp-image-frame">
+                    <img src="{{ product.image_url }}" alt="{{ product.product_name }}">
+                </div>
+            </div>
+
+            <div class="pdp-info">
+                <div class="pdp-badges">
+                    <span class="pill pill-accent">Official Store Release</span>
+                    <span class="pill pill-success">In Stock · Ships in 24h</span>
+                </div>
+
+                <h1 class="pdp-title">{{ product.product_name }}</h1>
+                <div class="pdp-price-row">
+                    <span class="pdp-price">{{ product.price | inr }}</span>
+                    <span class="pdp-tax-note">Inclusive of all taxes</span>
+                </div>
+
+                <div class="pdp-description">
+                    <h3>Product Overview</h3>
+                    <p>{{ product.description or 'Authentic official product sourced directly from verified inventory with comprehensive manufacturer warranty.' }}</p>
+                </div>
+
+                <div class="pdp-purchase-box">
+                    <div class="qty-control">
+                        <label for="pdpQty">Quantity</label>
+                        <div class="qty-stepper">
+                            <button type="button" class="qty-btn" id="pdpQtyDec" aria-label="Decrease quantity">&minus;</button>
+                            <input type="number" id="pdpQty" value="1" min="1" max="99" aria-label="Quantity">
+                            <button type="button" class="qty-btn" id="pdpQtyInc" aria-label="Increase quantity">+</button>
+                        </div>
+                    </div>
+
+                    <div class="pdp-cta-row">
+                        <button
+                            type="button"
+                            class="btn btn-primary btn-lg js-add-to-cart"
+                            id="pdpAddToCart"
+                            data-product-id="{{ product.id }}"
+                            data-qty-source="pdpQty"
+                        >
+                            Add to Bag
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-accent btn-lg js-buy-now"
+                            data-product-id="{{ product.id }}"
+                            data-qty-source="pdpQty"
+                        >
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+
+                <div class="pdp-assurance-list">
+                    <div class="assurance-item">
+                        <strong>Free Express Shipping</strong>
+                        <span>Complimentary delivery on orders over ₹2,999</span>
+                    </div>
+                    <div class="assurance-item">
+                        <strong>Official Authenticity Guarantee</strong>
+                        <span>Verified SKU #{{ product.id }} directly from store storage</span>
+                    </div>
+                    <div class="assurance-item">
+                        <strong>30-Day Hassle-Free Returns</strong>
+                        <span>Easy returns and replacement warranty included</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if related_products %}
+        <section class="related-section">
+            <div class="section-header-row">
+                <h2 class="section-title">You May Also Like</h2>
+                <a href="{{ url_for('index') }}#catalog" class="text-link">View all products &rarr;</a>
+            </div>
+            <div class="product-grid">
+                {% for item in related_products %}
+                <article class="product-card">
+                    <div class="product-media">
+                        <a href="{{ url_for('product_detail', product_id=item.id) }}" class="product-image-link">
+                            <img src="{{ item.image_url }}" alt="{{ item.product_name }}" loading="lazy">
+                        </a>
+                        <span class="product-tag">Official</span>
+                    </div>
+                    <div class="product-body">
+                        <h3 class="product-title">
+                            <a href="{{ url_for('product_detail', product_id=item.id) }}">{{ item.product_name }}</a>
+                        </h3>
+                        <p class="product-desc">{{ item.description or 'Official release ready for dispatch.' }}</p>
+                        <div class="product-footer">
+                            <span class="product-price">{{ item.price | inr }}</span>
+                            <button
+                                type="button"
+                                class="btn btn-primary btn-sm js-add-to-cart"
+                                data-product-id="{{ item.id }}"
+                            >
+                                Add to Bag
+                            </button>
+                        </div>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

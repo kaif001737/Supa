@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Shopping Bag — {{ store_name }} Official Store{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header-row">
+            <div>
+                <h1 class="page-title">Shopping Bag</h1>
+                <p class="page-subtitle">{{ cart.item_count }} item{{ 's' if cart.item_count != 1 else '' }} in your bag</p>
+            </div>
+            {% if cart["items"] %}
+            <form action="{{ url_for('api_clear_cart') }}" method="POST">
+                <button type="submit" class="btn btn-outline btn-sm">Clear Bag</button>
+            </form>
+            {% endif %}
+        </div>
+
+        {% if cart["items"] %}
+        <div class="cart-layout">
+            <div class="cart-items-col">
+                <div class="shipping-banner-card">
+                    {% if cart.free_shipping_remaining > 0 %}
+                    <p>Add <strong>{{ cart.free_shipping_remaining_formatted }}</strong> more to unlock <strong>Free Express Shipping</strong>.</p>
+                    {% else %}
+                    <p>You unlocked <strong>Free Express Shipping</strong> on this order!</p>
+                    {% endif %}
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ cart.shipping_progress }}%;"></div>
+                    </div>
+                </div>
+
+                {% for item in cart["items"] %}
+                <div class="cart-item-card">
+                    <a href="{{ url_for('product_detail', product_id=item.product_id) }}" class="cart-item-thumb">
+                        <img src="{{ item.image_url }}" alt="{{ item.product_name }}">
+                    </a>
+                    <div class="cart-item-details">
+                        <div class="cart-item-top">
+                            <div>
+                                <h2 class="cart-item-title">
+                                    <a href="{{ url_for('product_detail', product_id=item.product_id) }}">{{ item.product_name }}</a>
+                                </h2>
+                                <p class="cart-item-unit">Unit price: {{ item.unit_price_formatted }}</p>
+                            </div>
+                            <strong class="cart-item-total">{{ item.line_total_formatted }}</strong>
+                        </div>
+
+                        <div class="cart-item-actions">
+                            <form action="{{ url_for('api_update_cart') }}" method="POST" class="inline-qty-form">
+                                <input type="hidden" name="product_id" value="{{ item.product_id }}">
+                                <button type="submit" name="quantity" value="{{ item.quantity - 1 }}" class="qty-btn" aria-label="Decrease quantity">&minus;</button>
+                                <span class="qty-display">{{ item.quantity }}</span>
+                                <button type="submit" name="quantity" value="{{ item.quantity + 1 }}" class="qty-btn" aria-label="Increase quantity">+</button>
+                            </form>
+
+                            <form action="{{ url_for('api_remove_from_cart') }}" method="POST">
+                                <input type="hidden" name="product_id" value="{{ item.product_id }}">
+                                <button type="submit" class="text-danger-btn">Remove</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <aside class="summary-card">
+                <h2>Order Summary</h2>
+
+                <form action="{{ url_for('apply_promo') }}" method="POST" class="promo-form">
+                    <label for="promoCodeInput">Promo Code</label>
+                    <div class="promo-input-row">
+                        <input
+                            type="text"
+                            id="promoCodeInput"
+                            name="promo_code"
+                            value="{{ cart.promo_code }}"
+                            placeholder="Try WELCOME10"
+                        >
+                        {% if cart.promo_code %}
+                        <button type="submit" name="action" value="clear" class="btn btn-outline btn-sm">Remove</button>
+                        {% else %}
+                        <button type="submit" name="action" value="apply" class="btn btn-outline btn-sm">Apply</button>
+                        {% endif %}
+                    </div>
+                </form>
+
+                <div class="summary-rows">
+                    <div class="summary-row">
+                        <span>Subtotal</span>
+                        <span>{{ cart.subtotal_formatted }}</span>
+                    </div>
+                    {% if cart.discount > 0 %}
+                    <div class="summary-row summary-discount">
+                        <span>Promo ({{ cart.promo_code }})</span>
+                        <span>&minus;{{ cart.discount_formatted }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="summary-row">
+                        <span>Express Shipping</span>
+                        <span>{{ cart.shipping_formatted }}</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row summary-total">
+                        <span>Total</span>
+                        <strong>{{ cart.total_formatted }}</strong>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-lg btn-block">Proceed to Checkout</a>
+                <a href="{{ url_for('index') }}#catalog" class="btn btn-outline btn-block mt-sm">Continue Shopping</a>
+            </aside>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>Your shopping bag is empty</h3>
+            <p>Explore our curated catalog and add items to your bag to continue.</p>
+            <a href="{{ url_for('index') }}#catalog" class="btn btn-primary">Browse Collection</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

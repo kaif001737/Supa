@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ store_name }} Official Store{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head_extra %}{% endblock %}
+</head>
+<body>
+    <!-- Top Announcement Bar -->
+    <div class="announcement-bar">
+        <div class="container announcement-inner">
+            <span>Free Express Delivery on orders over ₹2,999</span>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <span>100% Authentic Official Products</span>
+            <span class="dot-sep" aria-hidden="true">·</span>
+            <span>Use code <strong>WELCOME10</strong> for 10% off</span>
+        </div>
+    </div>
+
+    <!-- Sticky Frosted Navbar -->
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <div class="nav-left">
+                <a href="{{ url_for('index') }}" class="brand">
+                    <span class="brand-mark" aria-hidden="true">V</span>
+                    <span class="brand-name">{{ store_name }}</span>
+                    <span class="brand-pill">OFFICIAL</span>
+                </a>
+                <nav class="nav-links" aria-label="Primary Navigation">
+                    <a href="{{ url_for('index') }}#catalog" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">Shop</a>
+                    <a href="{{ url_for('index', sort='newest') }}#catalog" class="nav-link">New Arrivals</a>
+                    <a href="{{ url_for('cart_page') }}" class="nav-link {% if request.endpoint == 'cart_page' %}active{% endif %}">Cart</a>
+                    <a href="{{ url_for('admin') }}" class="nav-link {% if request.endpoint == 'admin' %}active{% endif %}">Admin Portal</a>
+                </nav>
+            </div>
+
+            <div class="nav-actions">
+                <form action="{{ url_for('index') }}#catalog" method="GET" class="nav-search" role="search">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input type="search" name="q" value="{{ search_query | default('') }}" placeholder="Search products..." aria-label="Search products">
+                </form>
+
+                <button type="button" class="cart-trigger" id="openCartDrawer" aria-label="Open shopping bag">
+                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="cart-trigger-label">Bag</span>
+                    <span class="cart-badge" id="headerCartBadge">{{ cart_count }}</span>
+                </button>
+
+                <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu" aria-expanded="false">
+                    <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Drawer Navigation -->
+        <div class="mobile-nav" id="mobileNav" hidden>
+            <div class="container mobile-nav-inner">
+                <form action="{{ url_for('index') }}#catalog" method="GET" class="mobile-search">
+                    <input type="search" name="q" value="{{ search_query | default('') }}" placeholder="Search official catalog...">
+                    <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                </form>
+                <a href="{{ url_for('index') }}#catalog" class="mobile-nav-link">Shop Collection</a>
+                <a href="{{ url_for('index', sort='newest') }}#catalog" class="mobile-nav-link">New Arrivals</a>
+                <a href="{{ url_for('cart_page') }}" class="mobile-nav-link">Shopping Bag ({{ cart_count }})</a>
+                <a href="{{ url_for('admin') }}" class="mobile-nav-link">Admin Merchant Portal</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Categorized Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="container flash-stack" aria-live="polite">
+                {% for category, message in messages %}
+                    {% set tone = category if category in ['success', 'danger', 'warning', 'info'] else 'info' %}
+                    <div class="flash-banner flash-{{ tone }}" role="alert">
+                        <span>{{ message }}</span>
+                        <button type="button" class="flash-close" onclick="this.parentElement.remove()" aria-label="Dismiss">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <!-- Main Page Content -->
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Slide-Over Cart Drawer -->
+    <div class="drawer-backdrop" id="cartBackdrop" hidden></div>
+    <aside class="cart-drawer" id="cartDrawer" aria-label="Shopping Bag" aria-hidden="true">
+        <div class="drawer-header">
+            <div>
+                <h2 class="drawer-title">Your Bag</h2>
+                <p class="drawer-subtitle" id="drawerItemCountText">Loading items...</p>
+            </div>
+            <button type="button" class="icon-btn" id="closeCartDrawer" aria-label="Close bag">&times;</button>
+        </div>
+
+        <div class="drawer-shipping" id="drawerShippingBar">
+            <p class="shipping-msg" id="drawerShippingMsg">Free express shipping on orders over ₹2,999</p>
+            <div class="progress-track">
+                <div class="progress-fill" id="drawerShippingProgress" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <div class="drawer-body" id="drawerItems">
+            <div class="drawer-empty">
+                <p>Your bag is currently empty.</p>
+            </div>
+        </div>
+
+        <div class="drawer-footer">
+            <div class="drawer-subtotal-row">
+                <span>Subtotal</span>
+                <strong id="drawerSubtotal">₹0</strong>
+            </div>
+            <p class="drawer-note">Taxes and promo codes calculated at checkout.</p>
+            <div class="drawer-actions">
+                <a href="{{ url_for('checkout') }}" class="btn btn-primary btn-block" id="drawerCheckoutBtn">Proceed to Checkout</a>
+                <a href="{{ url_for('cart_page') }}" class="btn btn-outline btn-block">View Full Bag</a>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand-col">
+                <a href="{{ url_for('index') }}" class="brand footer-brand">
+                    <span class="brand-mark">V</span>
+                    <span class="brand-name">{{ store_name }}</span>
+                    <span class="brand-pill">OFFICIAL</span>
+                </a>
+                <p class="footer-desc">
+                    Curated flagship devices and essentials powered by real-time cloud inventory and direct official fulfillment.
+                </p>
+            </div>
+
+            <div>
+                <h3 class="footer-heading">Storefront</h3>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('index') }}#catalog">All Products</a></li>
+                    <li><a href="{{ url_for('index', sort='newest') }}#catalog">New Arrivals</a></li>
+                    <li><a href="{{ url_for('cart_page') }}">Shopping Bag</a></li>
+                    <li><a href="{{ url_for('checkout') }}">Checkout</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="footer-heading">Merchant &amp; Care</h3>
+                <ul class="footer-links">
+                    <li><a href="{{ url_for('admin') }}">Admin Merchant Console</a></li>
+                    <li><a href="{{ url_for('index') }}#guarantees">Official Warranty</a></li>
+                    <li><a href="{{ url_for('index') }}#guarantees">30-Day Returns</a></li>
+                    <li><a href="{{ url_for('index') }}#guarantees">Express Shipping</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="footer-heading">Insider Updates</h3>
+                <p class="footer-small">Get drop alerts and exclusive promo codes like <strong>WELCOME10</strong>.</p>
+                <form class="newsletter-form" id="newsletterForm">
+                    <input type="email" placeholder="you@example.com" required aria-label="Email address">
+                    <button type="submit" class="btn btn-primary btn-sm">Join</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="container footer-bottom">
+            <p>&copy; {{ current_year }} {{ store_name }} Official Store. All rights reserved.</p>
+            <p class="footer-tech">Powered by Flask &amp; Supabase Cloud</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    {% block scripts_extra %}{% endblock %}
+</body>
+</html>

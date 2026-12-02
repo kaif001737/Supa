@@ -1,0 +1,285 @@
+{% extends "base.html" %}
+
+{% block title %}{{ store_name }} Official Store — Curated Flagship Essentials{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <span class="eyebrow-badge">Official Flagship Storefront</span>
+            <h1 class="hero-title">Precision-Crafted Tech &amp; Everyday Essentials.</h1>
+            <p class="hero-subtitle">
+                Discover verified, ready-to-ship releases directly from our official cloud catalog. Fast dispatch, protected checkout, and official warranty on every order.
+            </p>
+            <div class="hero-cta-group">
+                <a href="#catalog" class="btn btn-primary btn-lg">Shop Collection</a>
+                <a href="{{ url_for('admin') }}" class="btn btn-outline btn-lg">Manage Inventory</a>
+            </div>
+            <div class="hero-metrics">
+                <div class="metric-item">
+                    <strong>{{ total_products }}</strong>
+                    <span>Active Products</span>
+                </div>
+                <div class="metric-divider"></div>
+                <div class="metric-item">
+                    <strong>24h</strong>
+                    <span>Express Dispatch</span>
+                </div>
+                <div class="metric-divider"></div>
+                <div class="metric-item">
+                    <strong>100%</strong>
+                    <span>Official Warranty</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-spotlight">
+            {% if featured_product %}
+            <div class="spotlight-card">
+                <div class="spotlight-badge-row">
+                    <span class="pill pill-accent">Featured Release</span>
+                    <span class="pill pill-success">In Stock</span>
+                </div>
+                <a href="{{ url_for('product_detail', product_id=featured_product.id) }}" class="spotlight-image-wrap">
+                    <img src="{{ featured_product.image_url }}" alt="{{ featured_product.product_name }}">
+                </a>
+                <div class="spotlight-info">
+                    <div>
+                        <h2 class="spotlight-title">
+                            <a href="{{ url_for('product_detail', product_id=featured_product.id) }}">{{ featured_product.product_name }}</a>
+                        </h2>
+                        <p class="spotlight-desc">{{ featured_product.description or 'Official release available for immediate dispatch.' }}</p>
+                    </div>
+                    <div class="spotlight-footer">
+                        <span class="spotlight-price">{{ featured_product.price | inr }}</span>
+                        <button
+                            type="button"
+                            class="btn btn-primary btn-sm js-add-to-cart"
+                            data-product-id="{{ featured_product.id }}"
+                        >
+                            Add to Bag
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="spotlight-card spotlight-empty">
+                <span class="pill pill-accent">Official Storefront</span>
+                <h2>Catalog Ready for Launch</h2>
+                <p>Publish your first product in the Admin Merchant Console to showcase it here.</p>
+                <a href="{{ url_for('admin') }}" class="btn btn-primary">Open Admin Portal</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- Guarantees / Trust Bar -->
+<section class="guarantees-section" id="guarantees">
+    <div class="container guarantees-grid">
+        <div class="guarantee-card">
+            <div class="guarantee-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="1" y="3" width="15" height="13"></rect>
+                    <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                    <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                    <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                </svg>
+            </div>
+            <div>
+                <h3>Express Delivery</h3>
+                <p>Free shipping above ₹2,999 across India.</p>
+            </div>
+        </div>
+
+        <div class="guarantee-card">
+            <div class="guarantee-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <polyline points="9 12 11 14 15 10"></polyline>
+                </svg>
+            </div>
+            <div>
+                <h3>Official Warranty</h3>
+                <p>100% genuine products backed by full support.</p>
+            </div>
+        </div>
+
+        <div class="guarantee-card">
+            <div class="guarantee-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="1 4 1 10 7 10"></polyline>
+                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                </svg>
+            </div>
+            <div>
+                <h3>30-Day Returns</h3>
+                <p>Hassle-free exchanges and rapid refunds.</p>
+            </div>
+        </div>
+
+        <div class="guarantee-card">
+            <div class="guarantee-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+            </div>
+            <div>
+                <h3>Secure Checkout</h3>
+                <p>Encrypted UPI, cards, and COD protection.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Catalog Section -->
+<section class="catalog-section" id="catalog">
+    <div class="container">
+        <div class="catalog-header">
+            <div>
+                <h2 class="section-title">Official Catalog</h2>
+                <p class="section-subtitle">
+                    Showing <strong id="visibleProductCount">{{ products | length }}</strong>
+                    {% if search_query %}matching "<strong>{{ search_query }}</strong>"{% else %}verified products{% endif %}
+                </p>
+            </div>
+
+            <div class="catalog-controls">
+                <div class="control-search">
+                    <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                    <input
+                        type="search"
+                        id="catalogSearchInput"
+                        value="{{ search_query }}"
+                        placeholder="Filter catalog..."
+                        aria-label="Filter catalog"
+                    >
+                </div>
+
+                <select id="catalogSortSelect" class="control-select" aria-label="Sort products">
+                    <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Sort: Newest</option>
+                    <option value="price_asc" {% if sort_by == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if sort_by == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                    <option value="name_asc" {% if sort_by == 'name_asc' %}selected{% endif %}>Name: A–Z</option>
+                </select>
+
+                {% if search_query %}
+                <a href="{{ url_for('index') }}#catalog" class="btn btn-outline btn-sm">Clear Filter</a>
+                {% endif %}
+            </div>
+        </div>
+
+        {% if products %}
+        <div class="product-grid" id="productGrid">
+            {% for product in products %}
+            <article
+                class="product-card"
+                data-id="{{ product.id }}"
+                data-name="{{ (product.product_name or '') | lower }}"
+                data-desc="{{ (product.description or '') | lower }}"
+                data-price="{{ product.price if product.price is not none else 0 }}"
+                data-created="{{ product.created_at or '' }}"
+            >
+                <div class="product-media">
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="product-image-link">
+                        <img src="{{ product.image_url }}" alt="{{ product.product_name }}" loading="lazy">
+                    </a>
+                    <span class="product-tag">Official</span>
+                    <button
+                        type="button"
+                        class="wishlist-btn js-wishlist-btn"
+                        data-product-id="{{ product.id }}"
+                        aria-label="Save to wishlist"
+                        title="Save to wishlist"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        class="quick-view-btn js-quick-view"
+                        data-product-id="{{ product.id }}"
+                        data-product-name="{{ product.product_name }}"
+                        data-product-desc="{{ product.description or 'Official authentic product backed by manufacturer warranty.' }}"
+                        data-product-price="{{ product.price | inr }}"
+                        data-product-image="{{ product.image_url }}"
+                        data-product-url="{{ url_for('product_detail', product_id=product.id) }}"
+                    >
+                        Quick View
+                    </button>
+                </div>
+
+                <div class="product-body">
+                    <h3 class="product-title">
+                        <a href="{{ url_for('product_detail', product_id=product.id) }}">{{ product.product_name }}</a>
+                    </h3>
+                    <p class="product-desc">{{ product.description or 'Official authentic release ready for immediate shipping.' }}</p>
+
+                    <div class="product-footer">
+                        <div class="product-price-col">
+                            <span class="product-price">{{ product.price | inr }}</span>
+                            <span class="stock-label">In Stock</span>
+                        </div>
+                        <button
+                            type="button"
+                            class="btn btn-primary btn-sm js-add-to-cart"
+                            data-product-id="{{ product.id }}"
+                        >
+                            Add to Bag
+                        </button>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+
+        <div class="empty-state" id="clientEmptyFilter" hidden>
+            <h3>No products match your search</h3>
+            <p>Try adjusting your search keywords or reset the filter.</p>
+            <button type="button" class="btn btn-outline" id="resetClientFilterBtn">Reset Search</button>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <h3>No products available right now</h3>
+            <p>{% if search_query %}No items matched "{{ search_query }}".{% else %}Your official storefront catalog is ready for your first listing.{% endif %}</p>
+            <div class="empty-actions">
+                {% if search_query %}
+                <a href="{{ url_for('index') }}#catalog" class="btn btn-outline">Show All Products</a>
+                {% endif %}
+                <a href="{{ url_for('admin') }}" class="btn btn-primary">Add Products in Admin</a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Quick View Modal -->
+<div class="modal-backdrop" id="quickViewModal" hidden aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="dialog" aria-modal="true" aria-labelledby="qvTitle">
+        <button type="button" class="modal-close" id="closeQuickView" aria-label="Close quick view">&times;</button>
+        <div class="qv-grid">
+            <div class="qv-media">
+                <img id="qvImage" src="" alt="Product Preview">
+            </div>
+            <div class="qv-body">
+                <span class="pill pill-accent">Official Product</span>
+                <h2 id="qvTitle" class="qv-title"></h2>
+                <p id="qvPrice" class="qv-price"></p>
+                <p id="qvDesc" class="qv-desc"></p>
+                <div class="qv-actions">
+                    <button type="button" class="btn btn-primary btn-block js-add-to-cart" id="qvAddBtn" data-product-id="">
+                        Add to Bag
+                    </button>
+                    <a id="qvDetailsLink" href="#" class="btn btn-outline btn-block">View Full Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Merchant Console — {{ store_name }} Official Store{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="page-header-row">
+            <div>
+                <span class="eyebrow-badge">Merchant Console</span>
+                <h1 class="page-title">Catalog &amp; Inventory Management</h1>
+                <p class="page-subtitle">Publish products, update pricing, and manage Supabase cloud assets in real time.</p>
+            </div>
+            <a href="{{ url_for('index') }}" class="btn btn-outline">View Live Storefront &rarr;</a>
+        </div>
+
+        <!-- KPI Summary Grid -->
+        <div class="kpi-grid">
+            <div class="kpi-card">
+                <span class="kpi-label">Total Products</span>
+                <strong class="kpi-value">{{ stats.total_products }}</strong>
+                <span class="kpi-note">Live on storefront</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Catalog Value</span>
+                <strong class="kpi-value">{{ stats.total_value | inr }}</strong>
+                <span class="kpi-note">Sum of listed unit prices</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Average Price</span>
+                <strong class="kpi-value">{{ stats.avg_price | inr }}</strong>
+                <span class="kpi-note">Across priced listings</span>
+            </div>
+            <div class="kpi-card">
+                <span class="kpi-label">Cloud Storage</span>
+                <strong class="kpi-value kpi-status">Connected</strong>
+                <span class="kpi-note">Supabase Bucket Active</span>
+            </div>
+        </div>
+
+        <div class="admin-workspace">
+            <!-- Publish Product Panel -->
+            <div class="admin-panel">
+                <h2 class="panel-title">Publish New Product</h2>
+                <p class="panel-subtitle">Images are uploaded directly to Supabase Storage and listed immediately.</p>
+
+                <form action="{{ url_for('upload') }}" method="POST" enctype="multipart/form-data" class="admin-form">
+                    <div class="form-field">
+                        <label for="uploadName">Product Name</label>
+                        <input type="text" id="uploadName" name="product_name" placeholder="e.g., iPhone 16 Pro Max" required>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="uploadPrice">Price (INR)</label>
+                        <div class="input-prefix-wrap">
+                            <span class="input-prefix">₹</span>
+                            <input type="number" id="uploadPrice" step="0.01" min="0" name="price" placeholder="10000">
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="uploadDesc">Description</label>
+                        <textarea id="uploadDesc" name="description" rows="4" placeholder="Highlight key specifications, materials, and warranty details..."></textarea>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="uploadImageInput">Product Image (PNG, JPG, WEBP)</label>
+                        <div class="upload-dropzone" id="uploadDropzone">
+                            <input
+                                type="file"
+                                id="uploadImageInput"
+                                name="image"
+                                accept="image/png,image/jpeg,image/webp"
+                                required
+                            >
+                            <div class="dropzone-placeholder" id="dropzonePlaceholder">
+                                <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                    <polyline points="17 8 12 3 7 8"></polyline>
+                                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                                </svg>
+                                <strong>Click or drag image here</strong>
+                                <span>Max 10 MB &middot; PNG, JPG, WEBP</span>
+                            </div>
+                            <img id="uploadPreviewImg" class="dropzone-preview" src="" alt="Preview" hidden>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg btn-block">Publish to Storefront</button>
+                </form>
+            </div>
+
+            <!-- Inventory Management Panel -->
+            <div class="admin-panel">
+                <div class="inventory-header">
+                    <div>
+                        <h2 class="panel-title">Active Inventory ({{ products | length }})</h2>
+                        <p class="panel-subtitle">Edit listings, replace imagery, or remove discontinued items.</p>
+                    </div>
+                    <input
+                        type="search"
+                        id="adminInventoryFilter"
+                        class="inventory-search"
+                        placeholder="Search inventory..."
+                        aria-label="Filter inventory"
+                    >
+                </div>
+
+                {% if products %}
+                <div class="inventory-list" id="adminInventoryList">
+                    {% for product in products %}
+                    <div
+                        class="inventory-row"
+                        data-search="{{ (product.product_name or '') | lower }} {{ (product.description or '') | lower }}"
+                    >
+                        <img src="{{ product.image_url }}" alt="{{ product.product_name }}" class="inventory-thumb">
+                        <div class="inventory-info">
+                            <div class="inventory-title-row">
+                                <h3>{{ product.product_name }}</h3>
+                                <span class="inventory-price">{{ product.price | inr }}</span>
+                            </div>
+                            <p class="inventory-desc">{{ product.description or 'No description provided.' }}</p>
+                            <span class="inventory-meta">ID #{{ product.id }} &middot; Added {{ (product.created_at or '')[:10] }}</span>
+                        </div>
+                        <div class="inventory-actions">
+                            <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline btn-sm">View</a>
+                            <button
+                                type="button"
+                                class="btn btn-outline btn-sm js-edit-product"
+                                data-edit-url="{{ url_for('edit_product', product_id=product.id) }}"
+                                data-product-name="{{ product.product_name }}"
+                                data-product-desc="{{ product.description or '' }}"
+                                data-product-price="{{ product.price if product.price is not none else '' }}"
+                            >
+                                Edit
+                            </button>
+                            <form
+                                action="{{ url_for('delete_product', product_id=product.id) }}"
+                                method="POST"
+                                onsubmit="return confirm('Delete {{ product.product_name }} permanently from database and storage?');"
+                            >
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <h3>No inventory uploaded yet</h3>
+                    <p>Use the Publish New Product form to add your first item.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Edit Product Modal -->
+<div class="modal-backdrop" id="editProductModal" hidden aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+        <button type="button" class="modal-close" id="closeEditModal" aria-label="Close edit dialog">&times;</button>
+        <h2 id="editModalTitle" class="panel-title">Edit Product</h2>
+        <p class="panel-subtitle">Update details or optionally replace the product image.</p>
+
+        <form id="editProductForm" method="POST" enctype="multipart/form-data" class="admin-form">
+            <div class="form-field">
+                <label for="editProductName">Product Name</label>
+                <input type="text" id="editProductName" name="product_name" required>
+            </div>
+
+            <div class="form-field">
+                <label for="editProductPrice">Price (INR)</label>
+                <div class="input-prefix-wrap">
+                    <span class="input-prefix">₹</span>
+                    <input type="number" id="editProductPrice" step="0.01" min="0" name="price">
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="editProductDesc">Description</label>
+                <textarea id="editProductDesc" name="description" rows="4"></textarea>
+            </div>
+
+            <div class="form-field">
+                <label for="editProductImage">Replace Image (optional)</label>
+                <input type="file" id="editProductImage" name="image" accept="image/png,image/jpeg,image/webp">
+            </div>
+
+            <div class="modal-footer-actions">
+                <button type="button" class="btn btn-outline" id="cancelEditModal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Changes</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

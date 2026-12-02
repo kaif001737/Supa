@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed {{ order.order_ref }} — {{ store_name }} Official Store{% endblock %}
+
+{% block content %}
+<section class="page-section">
+    <div class="container">
+        <div class="confirmation-card">
+            <div class="confirmation-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+            </div>
+            <span class="pill pill-success">Order Confirmed</span>
+            <h1 class="confirmation-title">Thank you, {{ order.customer.full_name }}!</h1>
+            <p class="confirmation-subtitle">
+                Your official store order <strong>{{ order.order_ref }}</strong> was placed on {{ order.placed_at }}.
+            </p>
+
+            <div class="confirmation-meta-grid">
+                <div class="meta-box">
+                    <span class="meta-label">Shipping To</span>
+                    <strong>{{ order.customer.full_name }}</strong>
+                    <p>{{ order.customer.address }}, {{ order.customer.city }}, {{ order.customer.state }} - {{ order.customer.pincode }}</p>
+                    <p>{{ order.customer.phone }} &middot; {{ order.customer.email }}</p>
+                </div>
+                <div class="meta-box">
+                    <span class="meta-label">Payment &amp; Fulfillment</span>
+                    <strong>{{ order.payment_method }}</strong>
+                    <p>Estimated Dispatch: Within 24 hours</p>
+                    <p>Order Total: <strong>{{ order.total | inr }}</strong></p>
+                </div>
+            </div>
+
+            <div class="confirmation-items">
+                <h3>Items Ordered</h3>
+                {% for item in order["items"] %}
+                <div class="mini-item-row">
+                    <img src="{{ item.image_url }}" alt="{{ item.product_name }}">
+                    <div class="mini-item-info">
+                        <strong>{{ item.product_name }}</strong>
+                        <span>Qty: {{ item.quantity }} &times; {{ item.unit_price | inr }}</span>
+                    </div>
+                    <span class="mini-item-price">{{ item.line_total | inr }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="confirmation-totals">
+                <div class="summary-row">
+                    <span>Subtotal</span>
+                    <span>{{ order.subtotal | inr }}</span>
+                </div>
+                {% if order.discount > 0 %}
+                <div class="summary-row summary-discount">
+                    <span>Promo ({{ order.promo_code }})</span>
+                    <span>&minus;{{ order.discount | inr }}</span>
+                </div>
+                {% endif %}
+                <div class="summary-row">
+                    <span>Shipping</span>
+                    <span>{{ 'Free' if order.shipping == 0 else (order.shipping | inr) }}</span>
+                </div>
+                <div class="summary-divider"></div>
+                <div class="summary-row summary-total">
+                    <span>Total</span>
+                    <strong>{{ order.total | inr }}</strong>
+                </div>
+            </div>
+
+            <div class="confirmation-actions">
+                <a href="{{ url_for('index') }}#catalog" class="btn btn-primary btn-lg">Continue Shopping</a>
+                <a href="{{ url_for('admin') }}" class="btn btn-outline btn-lg">Open Admin Portal</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
